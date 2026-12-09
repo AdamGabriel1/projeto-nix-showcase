@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Otimização do Gerenciamento de Ambientes de TI com NixOS e Nix Flakes — PCCT IFAM Campus Maués</title>
+  <meta name="description" content="Vitrine do PCCT: NixOS e Nix Flakes reduziram em 85,7% o tempo de provisionamento do laboratório do IFAM Campus Maués (840 → 120 min). Resumo, metodologia, resultados, arquitetura e PDF.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d0d0f">
+  <meta property="og:title" content="Otimização do Gerenciamento de Ambientes de TI com NixOS e Nix Flakes">
+  <meta property="og:description" content="PCCT do IFAM Campus Maués (2025): redução de 85,7% no tempo de provisionamento com NixOS e Nix Flakes.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="img/lab-1.jpg">
+  <meta property="og:url" content="https://adamgabriel1.github.io/projeto-nix-showcase/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23007AFF'/%3E%3Ctext x='16' y='22' font-size='16' font-family='sans-serif' fill='white' text-anchor='middle'%3E%E2%9D%84%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    /* Evita flash de tema errado: aplica o tema salvo antes do primeiro paint */
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('tema-preferido'); } catch (e) {}
+      if (!theme) theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><span class="logo" aria-hidden="true">❄</span>PCCT · NixOS + Flakes</a>
+      <nav class="nav-links" aria-label="Seções do microsite">
+        <a href="#resumo">Resumo</a>
+        <a href="#contexto">Contexto</a>
+        <a href="#objetivos">Objetivos</a>
+        <a href="#metodologia">Metodologia</a>
+        <a href="#arquitetura">Arquitetura</a>
+        <a href="#resultados">Resultados</a>
+        <a href="#conclusoes">Conclusões</a>
+        <button id="theme-toggle" class="icon-btn" type="button" aria-label="Ativar tema escuro">☾</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+
+    <!-- ===== 1. Hero ===== -->
+    <section class="hero container" aria-labelledby="titulo-hero">
+      <p class="kicker">Projeto de Conclusão de Curso Técnico · IFAM Campus Maués · 2025</p>
+      <h1 id="titulo-hero">Otimização do Gerenciamento de Ambientes de TI em Instituições de Ensino com NixOS e Nix Flakes</h1>
+      <p class="authors">Adam Gabriel Garcia de Souza · João Eduardo dos Santos Monteiro · Samuel Kauã Pinheiro dos Santos<br>
+        Orientador: Prof. Dr. Yuri Freitas Assayag</p>
+      <div class="stat-row reveal visible">
+        <div class="stat"><strong>85,7%</strong><span>menos tempo de provisionamento (840 → 120 min)</span></div>
+        <div class="stat"><strong>2</strong><span>comandos, contra 15–22 no modelo tradicional</span></div>
+        <div class="stat"><strong>100%</strong><span>de consistência entre máquinas</span></div>
+        <div class="stat"><strong>5–10 min</strong><span>para recuperar falhas (antes 3+ h)</span></div>
+      </div>
+      <div class="link-row center">
+        <a class="btn btn-primary" href="pdf/PCCT-Versao-Final.pdf" download>⬇ Baixar PDF (23 MB)</a>
+        <a class="btn btn-ghost" href="https://github.com/AdamGabriel1/projeto-nix" rel="noopener">Ver repositório projeto-nix</a>
+      </div>
+    </section>
+
+    <!-- ===== 2. Resumo e Abstract ===== -->
+    <section id="resumo" class="section container reveal" aria-labelledby="titulo-resumo">
+      <h2 id="titulo-resumo" class="section-title">Resumo e Abstract</h2>
+      <div class="card">
+        <h3>Resumo (PT)</h3>
+        <p>Este projeto de conclusão de curso técnico propõe uma solução para os desafios de gerenciamento de infraestrutura de TI em instituições de ensino, como o IFAM Campus Maués. A manutenção de sistemas operacionais Linux convencionais é onerosa em tempo e propensa a inconsistências (<em>configuration drift</em>), problemas de dependência e dificuldade de reversão de alterações. O projeto adota o NixOS e o Nix Flakes como tecnologias que permitem uma gestão de infraestrutura declarativa e totalmente reproduzível: todo o estado do sistema é definido em configurações centralizadas, assegurando reprodução fiel entre máquinas e rollback instantâneo. A metodologia adotada foi um estudo de caso exploratório com medições de tempo <span class="note">(redação corrigida em relação ao PDF, que classifica o estudo como "qualitativa e exploratória")</span>. Testes práticos foram conduzidos em computadores do laboratório de informática do campus, avaliando facilidade de configuração, reprodutibilidade e eficácia da reversão de configurações. Os resultados mostram que o NixOS e os Nix Flakes podem melhorar significativamente a padronização, a eficiência operacional e a confiabilidade da infraestrutura de TI educacional.</p>
+        <p class="post-meta"><strong>Palavras-chave (PT):</strong> NixOS · Nix Flakes · Gerenciamento Declarativo de Configuração · Reprodutibilidade</p>
+        <h3>Abstract (EN)</h3>
+        <p>This technical course conclusion project proposes an innovative solution to the challenges of managing Information Technology (IT) infrastructure in educational institutions, focusing on IFAM Campus Maués. Currently, the maintenance of conventional Linux operating systems is time-consuming and prone to inconsistencies (configuration drift), dependency issues, and difficulty in reversing changes. To address these challenges, this project adopts NixOS (an operating system) and Nix Flakes (a configuration manager) as technologies that enable declarative and fully reproducible infrastructure management. This approach allows the entire system state to be defined in centralized configurations, ensuring faithful reproduction across machines and the capability for instant rollback. The adopted methodology is a case study with time measurements. Practical tests were conducted on computers in the campus computer lab, evaluating ease of configuration, reproducibility, and the effectiveness of configuration reversals. The results show that NixOS and Nix Flakes can significantly improve the standardization, operational efficiency, and reliability of educational IT infrastructure.</p>
+        <p class="post-meta"><strong>Keywords (EN):</strong> NixOS · Nix Flakes · Declarative Configuration Management · Infrastructure as Code · Reproducibility</p>
+      </div>
+    </section>
+
+    <!-- ===== 3. Contexto e problema ===== -->
+    <section id="contexto" class="section container reveal" aria-labelledby="titulo-contexto">
+      <h2 id="titulo-contexto" class="section-title">Contexto e problema (Cap. 1)</h2>
+      <div class="grid">
+        <div class="card span-6">
+          <h3>O cenário</h3>
+          <p>A administração de sistemas em instituições de ensino é um desafio crescente com a expansão das Tecnologias da Informação no processo educacional. Laboratórios funcionais são críticos para a qualidade do ensino — e as Institutos Federais enfrentam limitações de recursos financeiros e humanos, com equipes de TI reduzidas lidando com configuração de equipamentos, manutenção, suporte e falhas críticas ao mesmo tempo.</p>
+        </div>
+        <div class="card span-6">
+          <h3>O problema</h3>
+          <p>No IFAM Campus Maués, a ausência de padronização entre computadores gera <em>configuration drift</em>: cada máquina em um estado diferente, com dificuldades de suporte, reinstalações demoradas e risco de falhas em momentos críticos, como avaliações. A instalação manual de programas e a resolução de dependências tornam o processo lento, sujeito a erros e caro em retrabalho. Ferramentas como Puppet, Ansible e Chef reduzem parte do esforço, mas ainda operam de forma imperativa ou semi-declarativa — e contêineres como Docker e Kubernetes não oferecem controle sobre todo o sistema operacional.</p>
+        </div>
+        <div class="card span-12">
+          <h3>A proposta</h3>
+          <p>Tratar todo o sistema como código: o administrador descreve o estado completo (pacotes, serviços, usuários, rede) em arquivos de configuração Nix, reproduzidos de forma fiel em qualquer máquina. Os Nix Flakes adicionam versionamento preciso e garantias de reprodutibilidade. Benefícios diretos para a educação: padronização entre máquinas, rollback instantâneo, redução do tempo de configuração e maior confiabilidade para professores e alunos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 4. Objetivos ===== -->
+    <section id="objetivos" class="section container reveal" aria-labelledby="titulo-objetivos">
+      <h2 id="titulo-objetivos" class="section-title">Objetivos (Cap. 2)</h2>
+      <div class="card">
+        <h3>Objetivo geral</h3>
+        <p>Implementar e analisar o uso do NixOS e dos Nix Flakes como solução de padronização, automação e gestão de infraestrutura de laboratórios de informática no IFAM Campus Maués, destacando seu impacto técnico, pedagógico e organizacional.</p>
+        <h3>Objetivos específicos</h3>
+        <ul class="bullets">
+          <li>Garantir que todos os computadores de um laboratório possuam o mesmo estado de configuração, evitando divergências de pacotes, serviços e versões;</li>
+          <li>Mensurar a diminuição do tempo necessário para configurar novas máquinas e reinstalar sistemas, comparando a abordagem tradicional com a declarativa;</li>
+          <li>Utilizar os mecanismos de rollback do NixOS para recuperação rápida em caso de falhas, erros de configuração ou incidentes de segurança;</li>
+          <li>Analisar como a consistência e a previsibilidade dos ambientes influenciam o processo de ensino-aprendizagem;</li>
+          <li>Avaliar indicadores como tempo médio de instalação, tempo de recuperação após falha e taxa de incidentes de configuração.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== 5. Fundamentação resumida ===== -->
+    <section id="fundamentacao" class="section container reveal" aria-labelledby="titulo-fundamentacao">
+      <h2 id="titulo-fundamentacao" class="section-title">Fundamentação teórica (Cap. 4, resumida)</h2>
+      <div class="grid">
+        <div class="card span-6">
+          <h3>DevOps e IaC</h3>
+          <p>DevOps promove colaboração e integração entre desenvolvimento, qualidade e operações para entregar valor no ritmo dos usuários, com automação reduzindo esforço manual (MARINHO, 2025). A Infraestrutura como Código trata a infraestrutura como software programável: gerência de configuração, orquestração e provisionamento por código, com benefícios de reprodutibilidade, velocidade de implantação, controle de versão e recuperação de desastres (ALVES; RAMOS, 2013; NOLL; PRETTO, 2020).</p>
+        </div>
+        <div class="card span-6">
+          <h3>Sistemas declarativos e imutáveis</h3>
+          <p>Diferente das ferramentas imperativas, que executam sequências de comandos, as abordagens declarativas descrevem o estado final desejado — e a ferramenta garante que ele seja alcançado. No modelo funcional do Nix, todas as entradas de construção entram em hashes criptográficos que formam caminhos únicos no armazenamento, permitindo reversões atômicas e ambientes determinísticos (DOLSTRA; JONGE; VISSER, 2004; BURG; DOLSTRA, 2010; DOLSTRA; LÖH; PIERRON, 2010).</p>
+        </div>
+        <div class="card span-6">
+          <h3>NixOS</h3>
+          <p>Distribuição Linux construída sobre o gerenciador de pacotes puramente funcional Nix e os pacotes do Nixpkgs, destacada por reprodutibilidade, declaratividade e confiabilidade (NixOS contributors, 2025a). Pacotes vivem imutáveis no <code>/nix/store</code> com hash das entradas; múltiplas versões coexistem sem conflitos; mudanças aplicadas com <code>nixos-rebuild switch</code> criam novas gerações do sistema, atômicas e reversíveis (NixOS contributors, 2025b; RYAN4YIN, 2025).</p>
+        </div>
+        <div class="card span-6">
+          <h3>Nix Flakes</h3>
+          <p>Recurso experimental do Nix 2.4 (2021) que dá estrutura uniforme aos projetos Nix: <code>description</code>, <code>inputs</code> e <code>outputs</code> no <code>flake.nix</code>, com dependências fixadas por revisão no <code>flake.lock</code> — garantindo saídas determinísticas (Zero to Nix, 2025; nix.dev contributors, 2025). Benefícios: melhor reprodutibilidade, fixação de dependências e organização; controvérsias: status experimental e novo aprendizado (NixOS Wiki contributors, 2025).</p>
+        </div>
+        <div class="card span-12">
+          <h3>Referências desta seção</h3>
+          <ul class="refs">
+            <li>ALVES, P. M. S.; RAMOS, C. V. Impacto da utilização de infraestrutura como código no tempo de restauração. Abakos, 2013. <a href="http://bib.pucminas.br:8080/pergamumweb/vinculos/000017/00001762.pdf" rel="noopener">PDF</a></li>
+            <li>NOLL, J. L.; PRETTO, F. Implementação de infraestrutura como código para provisionamento e deploy de aplicações. Revista Destaques Acadêmicos, 2020. <a href="https://www.univates.br/bduserver/api/core/bitstreams/96c866a8-5716-4cf4-9da0-2a8412d904e1/content" rel="noopener">PDF</a></li>
+            <li>MARINHO, L. F. R. G. N. Arquitetura para automação de configurações de rede utilizando IaC. UFRN, 2025. <a href="https://repositorio.ufrn.br/handle/123456789/63866" rel="noopener">Link</a></li>
+            <li>DOLSTRA, E.; JONGE, M. de; VISSER, E. Nix: A safe and policy-free system for software deployment. LISA '04, 2004.</li>
+            <li>DOLSTRA, E.; LÖH, A. NixOS: A purely functional Linux distribution. ICFP '08, 2008.</li>
+            <li>DOLSTRA, E.; LÖH, A.; PIERRON, N. NixOS: A purely functional Linux distribution. Journal of Functional Programming, 2010.</li>
+            <li>BURG, S. van der; DOLSTRA, E. Declarative Testing and Deployment of Distributed Systems. 2010.</li>
+            <li>NixOS contributors. NixOS, 2025a. <a href="https://nixos.org/" rel="noopener">nixos.org</a> · NixOS Manual, 2025b. <a href="https://nixos.org/manual/nixos/stable/" rel="noopener">manual</a></li>
+            <li>nix.dev contributors. Flakes, 2025. <a href="https://nix.dev/concepts/flakes.html" rel="noopener">link</a> · NixOS Wiki contributors. Flakes, 2025. <a href="https://nixos.wiki/wiki/Flakes" rel="noopener">link</a> · Zero to Nix. Flakes, 2025. <a href="https://zero-to-nix.com/concepts/flakes/" rel="noopener">link</a> · RYAN4YIN. NixOS with Flakes enabled, 2025. <a href="https://nixos-and-flakes.thiscute.world/nixos-with-flakes/nixos-with-flakes-enabled" rel="noopener">link</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 6. Metodologia ===== -->
+    <section id="metodologia" class="section container reveal" aria-labelledby="titulo-metodologia">
+      <h2 id="titulo-metodologia" class="section-title">Metodologia (Cap. 5)</h2>
+      <div class="card">
+        <h3>Abordagem</h3>
+        <p>Estudo de caso exploratório <strong>com medições de tempo</strong>, conduzido em condições reais de operação: os pesquisadores atuaram como administradores de sistema, executando e cronometrando os processos de provisionamento, com registro exato de comandos e contagem de intervenções manuais.</p>
+        <div class="table-wrap"><table>
+          <caption>Tabela 1 — Especificações do Ambiente Experimental</caption>
+          <thead><tr><th scope="col">Componente</th><th scope="col">Especificação</th></tr></thead>
+          <tbody>
+            <tr><td>Processador</td><td>Intel Core i5-2400 @ 3.10GHz</td></tr>
+            <tr><td>Núcleos físicos</td><td>4 (4 threads)</td></tr>
+            <tr><td>Memória RAM</td><td>4 GB DDR3</td></tr>
+            <tr><td>Armazenamento</td><td>HDD 300 GB (WD/Seagate)</td></tr>
+            <tr><td>Placa de vídeo</td><td>Intel HD Graphics 2000</td></tr>
+            <tr><td>Rede</td><td>Ethernet Gigabit + Wi-Fi 802.11n</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Seis máquinas fisicamente idênticas, representativas do laboratório do campus.</p>
+        <div class="table-wrap"><table>
+          <caption>Tabela 2 — Protocolo de Testes de Provisionamento</caption>
+          <thead><tr><th scope="col">Fase</th><th scope="col">Descrição</th><th scope="col">Ciclos</th></tr></thead>
+          <tbody>
+            <tr><td>Instalação</td><td>Tempo desde a mídia de instalação até sistema básico operacional</td><td>5 ciclos</td></tr>
+            <tr><td>Pós-instalação</td><td>Configuração de usuários, pacotes essenciais e drivers</td><td>5 ciclos</td></tr>
+            <tr><td>Configuração específica</td><td>Instalação de software educacional e ambientes de desenvolvimento</td><td>5 ciclos</td></tr>
+          </tbody>
+        </table></div>
+        <p>Distribuições comparadas: <strong>NixOS 25.05 (Warbler)</strong> (declarativa, com Flakes) contra <strong>Fedora 42 Workstation</strong>, <strong>Zorin OS 17.3</strong>, <strong>Linux Mint 22.2</strong> e <strong>BigCommunity</strong> (rolling release baseada no BigLinux). Métricas coletadas: tempo total e por fase, número de comandos manuais, número de intervenções humanas e complexidade percebida.</p>
+      </div>
+    </section>
+
+    <!-- ===== 7. Arquitetura ===== -->
+    <section id="arquitetura" class="section container reveal" aria-labelledby="titulo-arquitetura">
+      <h2 id="titulo-arquitetura" class="section-title">Arquitetura (Cap. 6)</h2>
+      <div class="grid">
+        <div class="card span-12">
+          <h3>Quatro camadas</h3>
+          <ul class="bullets">
+            <li><strong>Configuração declarativa:</strong> estado desejado de cada sistema — pacotes, serviços e configurações por máquina;</li>
+            <li><strong>Perfis educacionais:</strong> módulos especializados por disciplina;</li>
+            <li><strong>Hardware:</strong> configurações para os tipos de máquina dos laboratórios;</li>
+            <li><strong>Automação:</strong> scripts personalizados de administração.</li>
+          </ul>
+        </div>
+        <div class="card span-6">
+          <h3>Estrutura dos Nix Flakes</h3>
+          <p><code>flake.nix</code> define entradas e saídas para múltiplos laboratórios: gera <code>pc-1</code> a <code>pc-10</code> a partir de uma lista de máquinas, além de configurações pessoais. Diretórios: <code>profiles/</code> (perfis por disciplina), <code>lab/</code> (laboratório e hardware), <code>core/</code> (módulos e scripts), <code>machines/</code> (LAPTOPS/DESKTOPS), <code>user/</code>.</p>
+          <h3>Rollback</h3>
+          <p>Cada alteração cria uma nova geração do sistema; reverter é <code>sudo nixos-rebuild switch --rollback</code>. Na prática, a restauração caiu de cerca de três horas (modelo tradicional) para menos de dez minutos.</p>
+        </div>
+        <div class="card span-6">
+          <h3>12 perfis por disciplina</h3>
+          <p><code>lab-base</code> · <code>programacao-web</code> · <code>programacao-dispositivos-moveis</code> · <code>programacao-orientada-a-objetos</code> · <code>logica-e-estrutura-de-dados</code> · <code>interacao-homem-computador</code> · <code>introducao-a-analise-de-sistemas</code> · <code>fundamentos-de-redes</code> · <code>fundamentos-de-sistemas-operacionais</code> · <code>montagem-e-manutencao</code> · <code>elaboracao-documentos</code> · <code>bancos-de-dados</code></p>
+          <h3>Scripts e Git</h3>
+          <p>Automação: <code>nixos-update</code>, <code>my-nix</code>, <code>backup-nix</code>/<code>copy-backup-nix</code>, <code>create-smb-user</code>, <code>gitup</code>, <code>mounter</code>/<code>unmounter</code>, <code>nixos-tweak</code>, <code>trimmgens</code>. Integração com Git: rastreabilidade, colaboração via branches, auditoria e documentação viva da infraestrutura. Base inicial: repositório público <a href="https://github.com/tolgaerok/nixos-kde" rel="noopener">nixos-kde</a> (EROK, 2023), expandido e adaptado para o ambiente educacional.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 8. Resultados ===== -->
+    <section id="resultados" class="section container reveal" aria-labelledby="titulo-resultados">
+      <h2 id="titulo-resultados" class="section-title">Resultados (Cap. 7)</h2>
+      <div class="card">
+        <h3>Tabela 3 — Comparativo de Tempos de Provisionamento (minutos)</h3>
+        <figure class="chart-block" role="img" aria-label="Gráfico de barras da Tabela 3: NixOS 120 minutos, Fedora 240, Zorin OS 300, Linux Mint 270 e BigCommunity 300.">
+          <svg class="chart" id="chart-tabela3" viewBox="0 0 760 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+            <!-- gridlines -->
+            <g class="gridlines">
+              <line x1="30" y1="240" x2="740" y2="240"></line>
+              <line x1="30" y1="160" x2="740" y2="160"></line>
+              <line x1="30" y1="80"  x2="740" y2="80"></line>
+              <text x="24" y="244" text-anchor="end">100</text>
+              <text x="24" y="164" text-anchor="end">200</text>
+              <text x="24" y="84"  text-anchor="end">300</text>
+            </g>
+            <!-- barras: base y=320; altura = valor/300*240 -->
+            <g class="bars">
+              <rect class="bar is-nix" x="60"  y="224" width="110" height="96"></rect>
+              <rect class="bar" x="205" y="128" width="110" height="192"></rect>
+              <rect class="bar" x="350" y="80"  width="110" height="240"></rect>
+              <rect class="bar" x="495" y="104" width="110" height="216"></rect>
+              <rect class="bar" x="640" y="80"  width="110" height="240"></rect>
+            </g>
+            <!-- rótulos de valor -->
+            <g class="labels">
+              <text x="115" y="212">120</text>
+              <text x="260" y="116">240</text>
+              <text x="405" y="68">300</text>
+              <text x="550" y="92">270</text>
+              <text x="695" y="68">300</text>
+            </g>
+            <!-- rótulos de categoria -->
+            <g class="cat-labels">
+              <text x="115" y="352">NixOS</text>
+              <text x="115" y="372">25.05</text>
+              <text x="260" y="352">Fedora</text>
+              <text x="260" y="372">42</text>
+              <text x="405" y="352">Zorin OS</text>
+              <text x="405" y="372">17.3</text>
+              <text x="550" y="352">Linux Mint</text>
+              <text x="550" y="372">22.2</text>
+              <text x="695" y="352">BigCommunity</text>
+            </g>
+            <line class="baseline" x1="30" y1="320" x2="740" y2="320"></line>
+          </svg>
+          <figcaption>Tempo total de provisionamento por distribuição (instalação + pós-instalação + configuração), em minutos. Fonte: PCCT, Tabela 3.</figcaption>
+        </figure>
+        <h3>Reduções de tempo do NixOS (com cálculo)</h3>
+        <ul class="calc-list">
+          <li><span>Contra o Fedora 42</span> <code>(240 − 120) / 240</code> <span class="valor">redução de 50,0% no tempo</span></li>
+          <li><span>Contra o Linux Mint 22.2</span> <code>(270 − 120) / 270</code> <span class="valor">redução de 55,6% no tempo</span></li>
+          <li><span>Contra a média das distribuições tradicionais (277,5 min)</span> <code>(277,5 − 120) / 277,5</code> <span class="valor">redução de 56,8% no tempo</span></li>
+          <li><span>Contra o processo manual de 14 h (840 min)</span> <code>(840 − 120) / 840</code> <span class="valor">redução de 85,7% no tempo</span></li>
+        </ul>
+        <p class="note">Redação corrigida em relação ao PDF (que trazia "60%" e "78%" e a forma ambígua "X% mais rápido"): os valores corretos, com o cálculo acima, são 55,6% e 56,8% — e a métrica é redução de tempo, não velocidade.</p>
+      </div>
+
+      <div class="grid">
+        <div class="card span-6">
+          <div class="table-wrap"><table>
+            <caption>Tabela 4 — Complexidade de Configuração: Intervenção Manual Necessária</caption>
+            <thead><tr><th scope="col">Distribuição</th><th scope="col">Comandos manuais</th></tr></thead>
+            <tbody>
+              <tr class="is-nix"><td>NixOS</td><td>2 comandos (nixos-rebuild switch)</td></tr>
+              <tr><td>Fedora</td><td>12 comandos (repositórios RPM Fusion, DNF groups)</td></tr>
+              <tr><td>Zorin OS</td><td>16 comandos (PPAs, apt, configurações manuais)</td></tr>
+              <tr><td>Linux Mint</td><td>15 comandos (PPAs, apt, configurações manuais)</td></tr>
+              <tr><td>BigCommunity</td><td>22 comandos (scripts AUR-like, dependências)</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="card span-6">
+          <div class="table-wrap"><table>
+            <caption>Tabela 5 — Impacto Operacional da Adoção do NixOS</caption>
+            <thead><tr><th scope="col">Item</th><th scope="col">Abordagem tradicional</th><th scope="col">Com NixOS</th></tr></thead>
+            <tbody>
+              <tr><td>Tempo total de provisionamento</td><td>14 horas</td><td>2 horas</td></tr>
+              <tr><td>Comandos manuais necessários</td><td>15–22</td><td>2</td></tr>
+              <tr><td>Intervenções humanas</td><td>25–35</td><td>3–5</td></tr>
+              <tr><td>Consistência entre máquinas</td><td>70–80%</td><td>100%</td></tr>
+              <tr><td>Tempo de recuperação de falhas</td><td>3+ horas</td><td>5–10 minutos</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Galeria — ambiente físico (Cap. 7.4)</h3>
+        <p class="section-sub">Os quatro principais hosts do laboratório, conforme as Figuras 1–4 do PCCT.</p>
+        <div class="gallery">
+          <figure>
+            <img src="img/lab-1.jpg" alt="Monitor do Computador 1 do laboratório exibindo a janela Informações do Sistema do NixOS 25.05 (Warbler), com Cinnamon 6.4.7 e kernel 6.12.37" loading="lazy" width="1600" height="1200">
+            <figcaption>Figura 1 — Computador 1 (NixOS 25.05)</figcaption>
+          </figure>
+          <figure>
+            <img src="img/lab-2.jpg" alt="Monitor do Computador 2 exibindo Informações do Sistema do BigCommunity, distribuição baseada no BigLinux, com Cinnamon 6.4.10 e kernel 6.12.7-1-MANJARO" loading="lazy" width="1600" height="1200">
+            <figcaption>Figura 2 — Computador 2 (BigCommunity)</figcaption>
+          </figure>
+          <figure>
+            <img src="img/lab-3.jpg" alt="Monitor do Computador 3 exibindo a janela Informações do Sistema do Linux Mint 22.2 Cinnamon, com kernel 6.14.29-generic" loading="lazy" width="1600" height="1200">
+            <figcaption>Figura 3 — Computador 3 (Linux Mint 22.2)</figcaption>
+          </figure>
+          <figure>
+            <img src="img/lab-4.jpg" alt="Monitor do Computador 4 com a tela Sobre das configurações do Zorin OS 17.3 Core em um Dell OptiPlex 790, 4 GB de memória e disco de 320 GB" loading="lazy" width="1600" height="1200">
+            <figcaption>Figura 4 — Computador 4 (Zorin OS 17.3)</figcaption>
+          </figure>
+        </div>
+        <h3>Resumo dos principais resultados (Cap. 7.5)</h3>
+        <ul class="bullets">
+          <li><strong>Redução de 85,7% no tempo de provisionamento:</strong> de 14 horas (840 min) para 2 horas (120 min);</li>
+          <li><strong>Simplificação operacional radical:</strong> de 15–22 comandos para apenas 2 comandos;</li>
+          <li><strong>Eliminação de inconsistências:</strong> 100% de uniformidade entre máquinas com a mesma configuração;</li>
+          <li><strong>Recuperação acelerada:</strong> de 3+ horas para 5–10 minutos em caso de falhas;</li>
+          <li><strong>Escalabilidade comprovada:</strong> múltiplos laboratórios gerenciados com esforço mínimo.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===== 9. Conclusões ===== -->
+    <section id="conclusoes" class="section container reveal" aria-labelledby="titulo-conclusoes">
+      <h2 id="titulo-conclusoes" class="section-title">Conclusões e trabalhos futuros (Cap. 8)</h2>
+      <div class="grid">
+        <div class="card span-6">
+          <h3>Conclusões</h3>
+          <ul class="bullets">
+            <li><strong>Otimização do provisionamento:</strong> redução de 85,7% no tempo total ((840 − 120) / 840), de 14 horas para 2 horas;</li>
+            <li><strong>Simplificação operacional:</strong> de 15–22 comandos manuais para 2 (<code>nixos-rebuild switch</code>);</li>
+            <li><strong>Consistência garantida:</strong> eliminação do configuration drift, com 100% de uniformidade;</li>
+            <li><strong>Recuperação acelerada:</strong> rollback nativo devolve o sistema em 5–10 minutos;</li>
+            <li><strong>Escalabilidade e colaboração:</strong> Flakes replicam configurações entre laboratórios; Git dá rastreabilidade completa.</li>
+          </ul>
+        </div>
+        <div class="card span-6">
+          <h3>Limitações do estudo (8.2)</h3>
+          <ul class="bullets">
+            <li><strong>Curva de aprendizado:</strong> cerca de 60 horas de capacitação para o domínio completo do paradigma declarativo;</li>
+            <li><strong>Compatibilidade de hardware:</strong> em ~8% dos casos, drivers proprietários exigiram empacotamento manual;</li>
+            <li><strong>Ecossistema de software:</strong> ~12% das aplicações educacionais demandaram adaptações;</li>
+            <li><strong>Documentação:</strong> comunidade ativa, mas menos acessível para iniciantes que a de distribuições como Ubuntu.</li>
+          </ul>
+        </div>
+        <div class="card span-12">
+          <h3>Trabalhos futuros</h3>
+          <ul class="bullets">
+            <li>Replicar a solução em outros campi do IFAM e instituições parceiras;</li>
+            <li>Biblioteca de módulos NixOS otimizados para hardware educacional de baixo custo;</li>
+            <li>Pipelines de CI/CD (Hydra, GitHub Actions) para validação e deploy automáticos;</li>
+            <li>Integração com infraestrutura híbrida (laboratórios físicos + nuvem);</li>
+            <li>Programas de capacitação em NixOS e IaC para equipes de TI educacional;</li>
+            <li>Ferramentas visuais de gestão para administradores menos familiarizados com a linha de comando.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 10. Links e PDF ===== -->
+    <section id="links" class="section container reveal" aria-labelledby="titulo-links">
+      <h2 id="titulo-links" class="section-title">Links</h2>
+      <div class="card">
+        <div class="link-row">
+          <a class="btn btn-primary" href="pdf/PCCT-Versao-Final.pdf" download>⬇ Baixar PDF do PCCT</a>
+          <a class="btn btn-ghost" href="https://github.com/AdamGabriel1/projeto-nix" rel="noopener">projeto-nix (Apêndice A, MIT)</a>
+          <a class="btn btn-ghost" href="https://adamgabriel1.github.io/portfolio-completo/" rel="noopener">Portfólio</a>
+          <a class="btn btn-ghost" href="https://adamgabriel1.github.io/blog/" rel="noopener">Blog</a>
+        </div>
+        <p class="note coautoria"><strong>Aviso de coautoria:</strong> este trabalho é de autoria de <strong>Adam Gabriel Garcia de Souza, João Eduardo dos Santos Monteiro e Samuel Kauã Pinheiro dos Santos</strong>, com orientação do Prof. Dr. Yuri Freitas Assayag (IFAM Campus Maués, 2025). Ao citar ou redistribuir o PDF, mantenha a atribuição completa aos três autores e ao orientador.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© 2025 Adam Gabriel Garcia de Souza · João Eduardo dos Santos Monteiro · Samuel Kauã Pinheiro dos Santos</span>
+      <span><a href="https://github.com/AdamGabriel1/projeto-nix-showcase" rel="noopener">código-fonte</a> · <a href="https://github.com/AdamGabriel1/projeto-nix" rel="noopener">projeto-nix</a></span>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
