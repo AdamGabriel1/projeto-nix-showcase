@@ -14,9 +14,9 @@
   function getTheme() {
     try {
       return localStorage.getItem(THEME_KEY)
-        || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        || 'dark';
     } catch (e) {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      return 'dark';
     }
   }
 
